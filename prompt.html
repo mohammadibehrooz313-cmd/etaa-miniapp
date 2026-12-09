@@ -80,7 +80,6 @@
     font-size:15px; font-weight:700; box-shadow:0 10px 26px var(--glow); transition:.2s}
   .gen-btn:hover{transform:translateY(-2px)} .gen-btn:active{transform:scale(.98)}
 
-  /* خروجی */
   #result{display:none}
   .out-block{background:var(--card2); border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:10px; position:relative}
   .out-block h3{margin:0 0 8px; font-size:11px; color:var(--brand2); letter-spacing:1.5px}
@@ -202,72 +201,67 @@
 </nav>
 
 <script>
-/* ========== دیکشنری‌ها ========== */
+/* ========== دیکشنری غنی (هر گزینه: چند عبارت) ========== */
 const DICT = {
   style: {
-    cinematic:"cinematic, dramatic composition, anamorphic lens, film still",
-    realistic:"photorealistic, ultra detailed, natural texture, 8k",
-    anime:"anime style, vibrant colors, cel shading, studio ghibli inspired",
-    fantasy:"fantasy art, epic atmosphere, magical realism, intricate details",
-    minimal:"minimalist, clean composition, negative space, flat design",
-    cyberpunk:"cyberpunk, neon lights, futuristic city, high contrast",
-    vintage:"vintage, retro film grain, warm tones, nostalgic mood",
-    ۳d:"3d render, octane render, ray tracing, hyperrealistic"
+    cinematic: ["cinematic composition","dramatic film still","anamorphic lens flare","movie scene lighting"],
+    realistic: ["photorealistic","ultra detailed","natural skin texture","true-to-life colors"],
+    anime: ["anime style","vibrant cel shading","studio ghibli inspired","expressive linework"],
+    fantasy: ["fantasy art","epic magical atmosphere","intricate ornamentation","mythical creatures"],
+    minimal: ["minimalist composition","clean negative space","flat design","simple geometry"],
+    cyberpunk: ["cyberpunk aesthetic","neon-lit cityscape","futuristic tech details","high contrast neon"],
+    vintage: ["vintage film look","retro grain","warm faded tones","nostalgic 70s mood"],
+    "3d": ["3d render","octane render","ray traced reflections","hyperrealistic materials"]
   },
   light: {
-    soft:"soft diffused lighting, gentle shadows",
-    golden:"golden hour lighting, warm sun rays",
-    neon:"neon glow, cyan and magenta lights, reflective surfaces",
-    dramatic:"dramatic chiaroscuro, strong contrast, spotlight",
-    natural:"natural daylight, balanced exposure",
-    studio:"professional studio lighting, softbox, clean shadows",
-    backlight:"backlighting, rim light, silhouetted edges"
+    soft: ["soft diffused lighting","gentle shadows","wrapped highlights"],
+    golden: ["golden hour lighting","warm sun rays","amber glow"],
+    neon: ["neon glow","cyan and magenta lights","reflective wet surfaces"],
+    dramatic: ["dramatic chiaroscuro","strong contrast","single spotlight"],
+    natural: ["natural daylight","balanced exposure","soft ambient light"],
+    studio: ["professional studio lighting","softbox setup","clean controlled shadows"],
+    backlight: ["backlighting","rim light","silhouetted edges"]
   },
   angle: {
-    closeup:"close-up shot, shallow depth of field",
-    wide:"wide angle shot, expansive view",
-    aerial:"aerial view, drone perspective",
-    low:"low angle shot, heroic perspective",
-    top:"top-down view, flat lay",
-    eye:"eye-level shot, natural perspective",
-    macro:"macro photography, extreme detail"
+    closeup: ["close-up shot","shallow depth of field","facial detail focus"],
+    wide: ["wide angle shot","expansive environment","deep perspective"],
+    aerial: ["aerial view","drone perspective","top-down landscape"],
+    low: ["low angle shot","heroic perspective","looking up"],
+    top: ["top-down view","flat lay composition","overhead framing"],
+    eye: ["eye-level shot","natural perspective","balanced framing"],
+    macro: ["macro photography","extreme close detail","texture focus"]
   },
   ratio: {
-    "1:1":"--ar 1:1",
-    "16:9":"--ar 16:9",
-    "9:16":"--ar 9:16",
-    "4:3":"--ar 4:3",
-    "3:2":"--ar 3:2",
-    "21:9":"--ar 21:9"
+    "1:1":"--ar 1:1","16:9":"--ar 16:9","9:16":"--ar 9:16",
+    "4:3":"--ar 4:3","3:2":"--ar 3:2","21:9":"--ar 21:9"
   },
   mood: {
-    epic:"epic, powerful, majestic",
-    calm:"calm, peaceful, serene",
-    dark:"dark, mysterious, moody",
-    happy:"happy, vibrant, cheerful",
-    sad:"melancholic, emotional, dramatic",
-    dreamy:"dreamy, ethereal, surreal"
+    epic: ["epic","powerful","majestic","grand scale"],
+    calm: ["calm","peaceful","serene","tranquil"],
+    dark: ["dark","mysterious","moody","ominous"],
+    happy: ["happy","vibrant","cheerful","energetic"],
+    sad: ["melancholic","emotional","dramatic","somber"],
+    dreamy: ["dreamy","ethereal","surreal","soft focus"]
   },
   quality: {
-    hd:"high resolution, ultra detailed, sharp focus",
-    "4k":"4k, masterpiece, best quality",
-    "8k":"8k, hyperrealistic, extremely detailed",
-    artistic:"artistic, creative, unique composition"
+    hd: ["high resolution","ultra detailed","sharp focus"],
+    "4k": ["4k","masterpiece","best quality","highly detailed"],
+    "8k": ["8k","hyperrealistic","extremely detailed","photographic perfection"],
+    artistic: ["artistic","creative","unique composition","expressive"]
   }
 };
 
 const TOOLS = {
-  image:    {title:"پرامپت تصویر",   desc:"ساخت پرامپت سینمایی، تبلیغاتی و هنری",          show:["style","light","angle","ratio","mood","quality"]},
-  video:    {title:"پرامپت ویدئو",   desc:"حرکت دوربین، سناریو و نورپردازی",                show:["style","light","angle","mood","quality"]},
-  graphic:  {title:"طراحی گرافیک",   desc:"پوستر، لوگو، بنر و هویت بصری",                   show:["style","ratio","mood","quality"]},
-  photo:    {title:"عکاسی حرفه‌ای",  desc:"ژست، لنز، زاویه و استایل عکاسی",                show:["style","light","angle","ratio","quality"]},
-  custom:   {title:"پرامپت اختصاصی", desc:"ایده‌ات را به پرامپت حرفه‌ای تبدیل کن",           show:["style","light","mood","quality"]},
-  enhance:  {title:"بهبود پرامپت",   desc:"پرامپتت را حرفه‌ای‌تر بازنویسی کن",               show:["style","light","quality"]},
-  typo:     {title:"تایپوگرافی و لوگو", desc:"فونت، ترکیب‌بندی و طراحی حروف",               show:["style","mood","ratio","quality"]},
-  ads:      {title:"تبلیغات و بازاریابی", desc:"پرامپت کمپین، بنر و محتوای تبلیغاتی",      show:["style","light","ratio","mood","quality"]}
+  image:    {title:"پرامپت تصویر",   desc:"ساخت پرامپت سینمایی، تبلیغاتی و هنری", show:["style","light","angle","ratio","mood","quality"]},
+  video:    {title:"پرامپت ویدئو",   desc:"حرکت دوربین، سناریو و نورپردازی",       show:["style","light","angle","mood","quality"]},
+  graphic:  {title:"طراحی گرافیک",   desc:"پوستر، لوگو، بنر و هویت بصری",          show:["style","ratio","mood","quality"]},
+  photo:    {title:"عکاسی حرفه‌ای",  desc:"ژست، لنز، زاویه و استایل عکاسی",       show:["style","light","angle","ratio","quality"]},
+  custom:   {title:"پرامپت اختصاصی", desc:"ایده‌ات را به پرامپت حرفه‌ای تبدیل کن",  show:["style","light","mood","quality"]},
+  enhance:  {title:"بهبود پرامپت",   desc:"پرامپتت را حرفه‌ای‌تر بازنویسی کن",      show:["style","light","quality"]},
+  typo:     {title:"تایپوگرافی و لوگو", desc:"فونت، ترکیب‌بندی و طراحی حروف",      show:["style","mood","ratio","quality"]},
+  ads:      {title:"تبلیغات و بازاریابی", desc:"پرامپت کمپین، بنر و محتوای تبلیغاتی", show:["style","light","ratio","mood","quality"]}
 };
 
-/* ========== وضعیت ========== */
 const params = new URLSearchParams(location.search);
 let currentTool = params.get('tool') || 'image';
 if(!TOOLS[currentTool]) currentTool = 'image';
@@ -299,17 +293,16 @@ Object.entries(TOOLS).forEach(([key, t]) => {
   tabsEl.appendChild(b);
 });
 
-/* ========== فرم ========== */
 document.getElementById('pageTitle').textContent = TOOLS[currentTool].title;
 document.getElementById('pageDesc').textContent  = TOOLS[currentTool].desc;
 
 const labelMap = {
-  style:{title:"سبک", options:{cinematic:"سینمایی",realistic:"واقع‌گرا",anime:"انیمه",fantasy:"فانتزی",minimal:"مینیمال",cyberpunk:"سایبرپانک",vintage:"وینتیج",۳d:"سه‌بعدی"}},
-  light:{title:"نورپردازی", options:{soft:"نرم",golden:"طلایی",neon:"نئونی",dramatic:"دراماتیک",natural:"طبیعی",studio:"استودیویی",backlight:"نور پشت"}},
-  angle:{title:"زاویه دوربین", options:{closeup:"کلوزآپ",wide:"واید",aerial:"هوایی",low:"از پایین",top:"از بالا",eye:"هم‌سطح",macro:"ماکرو"}},
-  ratio:{title:"نسبت تصویر", options:{"1:1":"1:1","16:9":"16:9","9:16":"9:16","4:3":"4:3","3:2":"3:2","21:9":"21:9"}},
-  mood:{title:"حال‌وهوا", options:{epic:"حماسی",calm:"آرام",dark:"تاریک",happy:"شاد",sad:"غمگین",dreamy:"رؤیایی"}},
-  quality:{title:"کیفیت", options:{hd:"HD", "4k":"4K", "8k":"8K", artistic:"هنری"}}
+  style:{options:{cinematic:"سینمایی",realistic:"واقع‌گرا",anime:"انیمه",fantasy:"فانتزی",minimal:"مینیمال",cyberpunk:"سایبرپانک",vintage:"وینتیج","3d":"سه‌بعدی"}},
+  light:{options:{soft:"نرم",golden:"طلایی",neon:"نئونی",dramatic:"دراماتیک",natural:"طبیعی",studio:"استودیویی",backlight:"نور پشت"}},
+  angle:{options:{closeup:"کلوزآپ",wide:"واید",aerial:"هوایی",low:"از پایین",top:"از بالا",eye:"هم‌سطح",macro:"ماکرو"}},
+  ratio:{options:{"1:1":"1:1","16:9":"16:9","9:16":"9:16","4:3":"4:3","3:2":"3:2","21:9":"21:9"}},
+  mood:{options:{epic:"حماسی",calm:"آرام",dark:"تاریک",happy:"شاد",sad:"غمگین",dreamy:"رؤیایی"}},
+  quality:{options:{hd:"HD","4k":"4K","8k":"8K",artistic:"هنری"}}
 };
 
 const showSet = new Set(TOOLS[currentTool].show);
@@ -331,6 +324,16 @@ const showSet = new Set(TOOLS[currentTool].show);
   });
 });
 
+/* ========== ابزار تصادفی ========== */
+function pick(arr, n=1){
+  const copy = [...arr];
+  const out = [];
+  for(let i=0; i<n && copy.length; i++){
+    out.push(copy.splice(Math.floor(Math.random()*copy.length),1)[0]);
+  }
+  return out;
+}
+
 /* ========== تولید پرامپت ========== */
 function generate(){
   const subject = document.getElementById('subject').value.trim();
@@ -339,11 +342,11 @@ function generate(){
 
   const parts = [subject];
   if(details) parts.push(details);
-  if(state.style) parts.push(DICT.style[state.style]);
-  if(state.light) parts.push(DICT.light[state.light]);
-  if(state.angle) parts.push(DICT.angle[state.angle]);
-  if(state.mood) parts.push(DICT.mood[state.mood]);
-  if(state.quality) parts.push(DICT.quality[state.quality]);
+  if(state.style) parts.push(...pick(DICT.style[state.style], 2));
+  if(state.light) parts.push(...pick(DICT.light[state.light], 2));
+  if(state.angle) parts.push(...pick(DICT.angle[state.angle], 1));
+  if(state.mood) parts.push(...pick(DICT.mood[state.mood], 2));
+  if(state.quality) parts.push(...pick(DICT.quality[state.quality], 2));
   if(state.ratio) parts.push(DICT.ratio[state.ratio]);
 
   const en = parts.join(", ");
@@ -384,18 +387,7 @@ document.getElementById('saveBtn').onclick = () => {
 };
 
 document.getElementById('rerollBtn').onclick = () => {
-  // تغییر تصادفی گزینه‌ها برای بازنویسی
-  ['style','light','mood'].forEach(k => {
-    if(!showSet.has(k)) return;
-    const keys = Object.keys(DICT[k]);
-    const rand = keys[Math.floor(Math.random()*keys.length)];
-    state[k] = rand;
-    const chipEl = document.querySelector(`.chip[data-key="${k}"][data-val="${rand}"]`);
-    if(chipEl){
-      document.getElementById(k+'Chips').querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
-      chipEl.classList.add('on');
-    }
-  });
+  if(!document.getElementById('enOut').textContent){ toast("اول پرامپت بساز"); return; }
   generate();
   toast("بازنویسی شد 🔄");
 };
@@ -409,7 +401,6 @@ function showFavs(){
   alert("علاقه‌مندی‌ها:\n\n" + favs.slice(0,5).map((f,i)=>`${i+1}. ${f.en.slice(0,70)}...`).join("\n\n"));
 }
 
-/* ========== Toast ========== */
 let toastTimer;
 function toast(msg){
   const t = document.getElementById('toast');
