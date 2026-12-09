@@ -334,4 +334,166 @@ function loadCase(){
   area.appendChild(susTitle);
 
   var susWrap = el('div', 'suspects');
-  c.suspects.forEach(function
+  c.suspects.forEach(function(name, i){
+    var btn = el('button', 'suspect');
+    btn.type = 'button';
+    btn.innerHTML = '<span class="bullet"></span><span>' + name + '</span>';
+    btn.addEventListener('click', function(){ answer(i, btn, susWrap); });
+    susWrap.appendChild(btn);
+  });
+  area.appendChild(susWrap);
+
+  // بازخورد
+  var fb = el('div', 'feedback');
+  fb.id = 'feedback';
+  area.appendChild(fb);
+
+  // دکمه بعدی
+  var next = el('button', 'next-btn', 'پرونده بعدی');
+  next.id = 'nextBtn';
+  next.addEventListener('click', nextCase);
+  area.appendChild(next);
+
+  startTimer();
+}
+
+/* ============================================================
+   تایمر
+   ============================================================ */
+function startTimer(){
+  clearInterval(state.timerId);
+  updateTimerUI();
+  state.timerId = setInterval(function(){
+    if(state.answered){ clearInterval(state.timerId); return; }
+    state.timeLeft--;
+    updateTimerUI();
+    if(state.timeLeft <= 0){
+      clearInterval(state.timerId);
+      timeUp();
+    }
+  }, 1000);
+}
+
+function updateTimerUI(){
+  var fill = document.getElementById('timerFill');
+  var val = document.getElementById('timerVal');
+  if(!fill || !val) return;
+  var pct = Math.max(0, state.timeLeft / TOTAL_TIME * 100);
+  fill.style.width = pct + '%';
+  fill.classList.toggle('low', state.timeLeft <= 20);
+  val.textContent = state.timeLeft;
+}
+
+function timeUp(){
+  if(state.answered) return;
+  state.answered = true;
+  revealAnswer(-1, 'زمان تمام شد!');
+}
+
+/* ============================================================
+   پاسخ
+   ============================================================ */
+function answer(i, btn, wrap){
+  if(state.answered) return;
+  state.answered = true;
+  clearInterval(state.timerId);
+
+  var c = CASES[state.idx];
+  var correct = (i === c.answer);
+
+  if(correct){
+    var pts = 100;
+    if(state.openedClues === 1) pts = 70;
+    else if(state.openedClues === 2) pts = 50;
+    else if(state.openedClues >= 3) pts = 30;
+    state.score += pts;
+    state.correctCount++;
+    btn.classList.add('correct');
+    showFeedback(true, c, pts, 'جواب درست بود');
+  } else {
+    state.score = Math.max(0, state.score - 20);
+    btn.classList.add('wrong');
+    var correctBtn = wrap.children[c.answer];
+    if(correctBtn) correctBtn.classList.add('correct');
+    showFeedback(false, c, -20, 'اشتباه بود');
+  }
+
+  wrap.querySelectorAll('.suspect').forEach(function(b){ b.disabled = true; });
+  document.getElementById('scoreVal').textContent = state.score;
+  document.getElementById('nextBtn').classList.add('show');
+  document.getElementById('nextBtn').textContent =
+    state.idx === CASES.length - 1 ? 'پایان بازی' : 'پرونده بعدی';
+}
+
+function revealAnswer(i, reason){
+  var c = CASES[CASES.length-1];
+  var wrap = document.querySelector('.suspects');
+  // در حالت timeUp، فقط بازخورد نشان می‌دهیم
+  var fb = document.getElementById('feedback');
+  fb.className = 'feedback bad show';
+  fb.innerHTML =
+    '<h3>' + ICONS.cross + ' ' + reason + '</h3>' +
+    '<p>' + c.explanation + '</p>';
+  document.querySelectorAll('.suspect').forEach(function(b){ b.disabled = true; });
+  document.getElementById('nextBtn').classList.add('show');
+  document.getElementById('nextBtn').textContent =
+    state.idx === CASES.length - 1 ? 'پایان بازی' : 'پرونده بعدی';
+}
+
+function showFeedback(ok, c, pts, title){
+  var fb = document.getElementById('feedback');
+  fb.className = 'feedback show ' + (ok ? 'ok' : 'bad');
+  fb.innerHTML =
+    '<h3>' + (ok ? ICONS.check : ICONS.cross) + ' ' + title + '</h3>' +
+    '<p><b style="color:var(--gold2)">' + (pts > 0 ? '+' : '') + pts + ' امتیاز</b><br>' +
+    c.explanation + '</p>';
+}
+
+/* ============================================================
+   مرحله بعد
+   ============================================================ */
+function nextCase(){
+  state.idx++;
+  if(state.idx >= CASES.length){ endGame(); return; }
+  loadCase();
+}
+
+/* ============================================================
+   پایان بازی
+   ============================================================ */
+function endGame(){
+  clearInterval(state.timerId);
+  var best = parseInt(localStorage.getItem('det_best') || '0');
+  var solved = parseInt(localStorage.getItem('det_solved') || '0');
+  if(state.score > best){ best = state.score; localStorage.setItem('det_best', best); }
+  solved += state.correctCount;
+  localStorage.setItem('det_solved', solved);
+
+  var area = document.getElementById('gameArea');
+  area.innerHTML = '';
+
+  var rank = state.score >= 600 ? 'کارآگاه افسانه‌ای' :
+             state.score >= 400 ? 'کارآگاه ارشد' :
+             state.score >= 200 ? 'کارآگاه کارکشته' : 'کارآگاه تازه‌کار';
+
+  area.innerHTML =
+    '<div class="final">' +
+      '<div class="seal">' + ICONS.clue + '</div>' +
+      '<h2>پرونده‌ها بسته شد</h2>' +
+      '<p>پرونده‌های حل‌شده: ' + state.correctCount + ' از ' + CASES.length + '<br>درجه: ' + rank + '</p>' +
+      '<div class="score">' + state.score + '</div>' +
+      '<div class="score-label">امتیاز نهایی</div>' +
+      '<a href="game.html">بازی مجدد</a>' +
+      '<a class="ghost" href="index.html">بازگشت</a>' +
+    '</div>';
+}
+
+/* ============================================================
+   اجرا
+   ============================================================ */
+startGame();
+
+})();
+</script>
+</body>
+</html>
