@@ -2,119 +2,315 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101426">
-  <title>مینی‌اپ هوشمند</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Tahoma, sans-serif;
-      background: #101426;
-      color: white;
-      min-height: 100vh;
-    }
-    .container {
-      max-width: 600px;
-      margin: auto;
-      padding: 25px 18px;
-    }
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 0 35px;
-    }
-    .logo {
-      font-size: 21px;
-      font-weight: bold;
-      color: #a78bfa;
-    }
-    .tag {
-      background: #292b46;
-      padding: 9px 14px;
-      border-radius: 30px;
-      font-size: 12px;
-    }
-    .hero {
-      background: linear-gradient(135deg,#673de6,#1d8cbb);
-      padding: 30px 22px;
-      border-radius: 25px;
-      box-shadow: 0 15px 40px #0005;
-    }
-    .hero h1 { font-size: 27px; line-height: 1.8; }
-    .hero p { color: #eee; line-height: 2; }
-    .section-title {
-      margin: 30px 0 17px;
-      font-size: 18px;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2,1fr);
-      gap: 13px;
-    }
-    .item {
-      background: #1c2339;
-      border: 1px solid #343b57;
-      border-radius: 19px;
-      padding: 23px 12px;
-      text-align: center;
-    }
-    .icon { font-size: 32px; }
-    .item h3 { font-size: 14px; }
-    .item p {
-      font-size: 11px;
-      color: #aab1c9;
-    }
-    .footer {
-      text-align: center;
-      margin-top: 40px;
-      color: #8992ae;
-      font-size: 11px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090D1B">
+<title>INFINITE AI | هوش مصنوعی بی‌نهایت</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg:#090D1B;
+  --panel:#141B30;
+  --purple:#9875FF;
+  --blue:#49C8FF;
+  --text:#F4F2FF;
+  --muted:#929CB8;
+}
+* {box-sizing:border-box}
+body {
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:'Vazirmatn',Tahoma,sans-serif;
+ min-height:100vh;
+}
+button,input {font-family:inherit}
+.app {
+ max-width:540px;
+ margin:auto;
+ padding:20px 17px 100px;
+}
+header {
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin:8px 0 28px;
+}
+.brand {
+ display:flex;
+ align-items:center;
+ gap:11px;
+}
+.logo {
+ width:45px;height:45px;
+ border-radius:15px;
+ display:grid;place-items:center;
+ font-size:25px;
+ background:linear-gradient(135deg,#9875FF,#36BDFB);
+ box-shadow:0 0 25px #7956ff55;
+}
+.brand h2 {font-size:17px;margin:0}
+.brand small {color:var(--muted);font-size:10px}
+.avatar {
+ width:43px;height:43px;
+ border:1px solid #49416e;
+ border-radius:50%;
+ background:#1b2140;
+ display:grid;place-items:center;
+ font-size:21px;
+}
+.hero {
+ position:relative;
+ overflow:hidden;
+ border:1px solid #6550a5;
+ border-radius:25px;
+ padding:25px 21px;
+ background:linear-gradient(130deg,#34246b,#192c54 65%,#102d48);
+ box-shadow:0 15px 40px #0005;
+}
+.hero:after {
+ content:"✦";
+ position:absolute;
+ left:17px;top:7px;
+ font-size:100px;
+ color:#ffffff13;
+}
+.hero small {color:#D1C4FF}
+.hero h1 {
+ font-size:25px;
+ line-height:1.8;
+ margin:10px 0;
+}
+.hero p {
+ color:#D2D8F3;
+ font-size:12px;
+ line-height:2;
+ margin:0 0 15px;
+}
+.hero button {
+ border:0;
+ border-radius:12px;
+ padding:11px 18px;
+ background:white;
+ color:#31205e;
+ font-weight:800;
+ cursor:pointer;
+}
+.section-head {
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin:29px 0 13px;
+}
+.section-head h3 {font-size:16px;margin:0}
+.section-head span {font-size:11px;color:var(--purple)}
+.search {
+ display:flex;
+ gap:10px;
+ align-items:center;
+ padding:13px;
+ border:1px solid #29334e;
+ border-radius:15px;
+ background:#141B30;
+ margin-top:23px;
+}
+.search input {
+ background:none;border:0;outline:0;
+ color:white;width:100%;font-size:13px;
+}
+.search input::placeholder {color:#77819c}
+.grid {
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px;
+}
+.tool {
+ background:linear-gradient(145deg,#19233c,#11182a);
+ border:1px solid #29344f;
+ border-radius:19px;
+ padding:17px 13px;
+ min-height:132px;
+ cursor:pointer;
+ transition:.25s;
+}
+.tool:active {transform:scale(.96)}
+.tool:hover {border-color:#9070fa}
+.tool .ico {
+ width:43px;height:43px;
+ border-radius:14px;
+ display:grid;place-items:center;
+ font-size:23px;
+ margin-bottom:12px;
+ background:#8062ff22;
+}
+.tool h4 {font-size:13px;margin:0 0 5px}
+.tool p {font-size:10px;color:var(--muted);margin:0;line-height:1.8}
+#notice {
+ display:none;
+ margin-top:18px;
+ background:#29234a;
+ border:1px solid #6850a5;
+ border-radius:13px;
+ padding:13px;
+ font-size:12px;
+ line-height:2;
+}
+.bottom {
+ position:fixed;
+ bottom:0;left:0;right:0;
+ z-index:5;
+ background:#101629ee;
+ backdrop-filter:blur(15px);
+ border-top:1px solid #28314b;
+ display:flex;
+ justify-content:center;
+}
+.nav {
+ width:100%;max-width:540px;
+ display:flex;justify-content:space-around;
+ padding:11px 0 calc(11px + env(safe-area-inset-bottom));
+}
+.nav button {
+ border:0;background:none;
+ color:#8791ae;
+ font-size:10px;
+ display:flex;flex-direction:column;
+ gap:4px;align-items:center;
+ cursor:pointer;
+}
+.nav button b {font-size:21px}
+.nav button.active {color:#AD91FF}
+footer {
+ text-align:center;
+ color:#66708c;
+ font-size:10px;
+ margin-top:30px;
+}
+</style>
 </head>
 <body>
-  <main class="container">
-    <header class="header">
-      <div class="logo">✦ MINI APP</div>
-      <div class="tag">نسخه آزمایشی</div>
-    </header>
+<div class="app">
+<header>
+ <div class="brand">
+  <div class="logo">∞</div>
+  <div>
+   <h2>INFINITE AI</h2>
+   <small>هوش مصنوعی بی‌نهایت</small>
+  </div>
+ </div>
+ <div class="avatar">👤</div>
+</header>
 
-    <section class="hero">
-      <h1>به دنیای امکانات خوش آمدی! 🚀</h1>
-      <p>یک تجربه متفاوت، هوشمند و کاربردی را کشف کن.</p>
-    </section>
+<main id="home">
+ <section class="hero">
+  <small>✦ THE FUTURE IS HERE</small>
+  <h1>قدرت هوش مصنوعی<br>در دستان تو! 🚀</h1>
+  <p>دنیایی از ابزارهای هوشمند، خلاقیت و امکانات بی‌نهایت را تجربه کن.</p>
+  <button onclick="document.getElementById('tools').scrollIntoView({behavior:'smooth'})">
+   کشف ابزارها ←
+  </button>
+ </section>
 
-    <h2 class="section-title">امکانات برنامه</h2>
+ <div class="search">
+  🔍
+  <input id="search" placeholder="جست‌وجوی ابزار مورد نظر..." oninput="filterTools()">
+ </div>
 
-    <section class="grid">
-      <div class="item">
-        <div class="icon">🤖</div>
-        <h3>هوش مصنوعی</h3>
-        <p>ابزارهای هوشمند</p>
-      </div>
-      <div class="item">
-        <div class="icon">🎨</div>
-        <h3>طراحی گرافیک</h3>
-        <p>ابزارهای طراحی</p>
-      </div>
-      <div class="item">
-        <div class="icon">💡</div>
-        <h3>ایده‌پردازی</h3>
-        <p>ایده‌های خلاقانه</p>
-      </div>
-      <div class="item">
-        <div class="icon">⚡</div>
-        <h3>ابزارهای کاربردی</h3>
-        <p>امکانات روزمره</p>
-      </div>
-    </section>
+ <div class="section-head" id="tools">
+  <h3>✦ ابزارهای هوشمند</h3>
+  <span>INFINITE TOOLS</span>
+ </div>
 
-    <footer class="footer">
-      ساخته شده با خلاقیت ❤️
-    </footer>
-  </main>
+ <section class="grid" id="grid">
+  <div class="tool" data-name="هوش مصنوعی چت دستیار">
+   <div class="ico">🤖</div>
+   <h4>دستیار هوشمند</h4>
+   <p>گفت‌وگو و پاسخ به سؤالات</p>
+  </div>
+  <div class="tool" data-name="پرامپت نویسی">
+   <div class="ico">✨</div>
+   <h4>پرامپت‌ساز</h4>
+   <p>ساخت پرامپت حرفه‌ای</p>
+  </div>
+  <div class="tool" data-name="تولید محتوا نویسی">
+   <div class="ico">✍️</div>
+   <h4>تولید محتوا</h4>
+   <p>متن، کپشن و ایده‌پردازی</p>
+  </div>
+  <div class="tool" data-name="طراحی گرافیک">
+   <div class="ico">🎨</div>
+   <h4>جعبه ابزار گرافیک</h4>
+   <p>ابزارهای مخصوص طراحان</p>
+  </div>
+  <div class="tool" data-name="انتخاب رنگ پالت">
+   <div class="ico">🌈</div>
+   <h4>رنگ‌شناس</h4>
+   <p>انتخاب ترکیب رنگ جذاب</p>
+  </div>
+  <div class="tool" data-name="ایده خلاقیت">
+   <div class="ico">💡</div>
+   <h4>ایده‌پرداز</h4>
+   <p>ایده‌های تازه و خلاقانه</p>
+  </div>
+  <div class="tool" data-name="فونت تایپوگرافی">
+   <div class="ico">🔤</div>
+   <h4>دنیای فونت</h4>
+   <p>منابع و ابزار تایپوگرافی</p>
+  </div>
+  <div class="tool" data-name="ابزار کاربردی">
+   <div class="ico">⚡</div>
+   <h4>ابزارهای کاربردی</h4>
+   <p>امکانات روزمره</p>
+  </div>
+ </section>
+ <div id="notice"></div>
+ <footer>INFINITE AI · دنیایی فراتر از تصور</footer>
+</main>
+</div>
+
+<nav class="bottom">
+ <div class="nav">
+  <button class="active" onclick="showPage('home',this)">
+   <b>⌂</b>خانه
+  </button>
+  <button onclick="showPage('tools',this)">
+   <b>▦</b>ابزارها
+  </button>
+  <button onclick="showPage('profile',this)">
+   <b>♙</b>پروفایل
+  </button>
+ </div>
+</nav>
+
+<script>
+function filterTools(){
+ const q=document.getElementById('search').value.trim();
+ document.querySelectorAll('.tool').forEach(el=>{
+  el.style.display=el.dataset.name.includes(q)?'block':'none';
+ });
+}
+document.querySelectorAll('.tool').forEach(el=>{
+ el.addEventListener('click',()=>{
+  const n=el.querySelector('h4').innerText;
+  const box=document.getElementById('notice');
+  box.style.display='block';
+  box.innerText='✦ '+n+' | این بخش در حال آماده‌سازی است. به‌زودی فعال می‌شود.';
+  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+ });
+});
+function showPage(page,btn){
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');
+ if(page==='home') window.scrollTo({top:0,behavior:'smooth'});
+ if(page==='tools') document.getElementById('tools').scrollIntoView({behavior:'smooth'});
+ if(page==='profile'){
+  const box=document.getElementById('notice');
+  box.style.display='block';
+  box.innerText='👤 پروفایل کاربری | بخش حساب کاربری در مرحله بعد ساخته می‌شود.';
+  box.scrollIntoView({behavior:'smooth'});
+ }
+}
+</script>
 </body>
 </html>
