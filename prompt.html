@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090D1B">
+<title>INFINITE PROMPT</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090D1B;color:#f5f2ff;
+ font-family:Tahoma,sans-serif;
+}
+main{max-width:540px;margin:auto;padding:22px 17px 40px}
+a{color:#b69aff;text-decoration:none}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+.logo{font-size:19px;font-weight:bold;color:#ad91ff}
+.back{background:#1b2140;padding:10px 15px;border-radius:12px}
+.hero{
+ padding:23px;border-radius:22px;
+ background:linear-gradient(130deg,#39266e,#163957);
+ border:1px solid #6650a3;margin-bottom:23px;
+}
+.hero h1{font-size:23px}
+.hero p{font-size:12px;line-height:2;color:#d4d7f0}
+label{display:block;font-size:13px;margin:17px 0 9px}
+input,select,textarea{
+ width:100%;padding:14px;border-radius:13px;
+ border:1px solid #303b59;background:#171e33;
+ color:white;font-family:inherit;font-size:13px;
+ outline:none;
+}
+select option{background:#171e33}
+textarea{resize:vertical;min-height:90px;line-height:2}
+button{
+ border:0;border-radius:13px;padding:14px;
+ font-family:inherit;font-weight:bold;cursor:pointer;
+}
+.generate{
+ width:100%;margin-top:22px;color:white;
+ background:linear-gradient(100deg,#7954ef,#268edc);
+ font-size:15px;
+}
+.result{
+ display:none;margin-top:24px;padding:17px;
+ border:1px solid #6950a3;border-radius:18px;
+ background:#171d33;
+}
+.result h3{font-size:15px}
+#output{direction:ltr;text-align:left;line-height:2;color:#e3ddff;overflow-wrap:anywhere;font-size:13px}
+.copy{width:100%;background:#a78bfa;color:#17112c;margin-top:15px}
+.hint{font-size:11px;color:#929cb8;line-height:2}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="logo">∞ INFINITE PROMPT</div>
+ <a class="back" href="index.html">← بازگشت</a>
+</header>
+
+<section class="hero">
+ <h1>خلق کن، متفاوت باش! ✨</h1>
+ <p>با چند انتخاب ساده، یک پرامپت حرفه‌ای انگلیسی برای خلق تصاویر هوش مصنوعی بساز.</p>
+</section>
+
+<label for="topic">موضوع تصویر</label>
+<input id="topic" placeholder="مثلاً: پرتره یک قهرمان در شهر آینده">
+
+<label for="style">سبک هنری</label>
+<select id="style">
+<option value="Ultra-realistic cinematic photography">واقع‌گرایانه و سینمایی</option>
+<option value="Premium 3D digital art">طراحی سه‌بعدی</option>
+<option value="Professional digital painting">نقاشی دیجیتال</option>
+<option value="Modern graphic design and editorial art">طراحی گرافیک مدرن</option>
+<option value="Fantasy concept art">فانتزی و تخیلی</option>
+<option value="Minimalist premium visual design">مینیمال و حرفه‌ای</option>
+<option value="Anime cinematic illustration">انیمه سینمایی</option>
+</select>
+
+<label for="light">نورپردازی</label>
+<select id="light">
+<option value="Dramatic cinematic lighting">نورپردازی سینمایی</option>
+<option value="Soft natural daylight">نور طبیعی و ملایم</option>
+<option value="Professional studio lighting">نور استودیویی</option>
+<option value="Neon lighting with purple and blue tones">نور نئونی بنفش و آبی</option>
+<option value="Golden hour warm lighting">نور گرم طلایی</option>
+</select>
+
+<label for="ratio">ابعاد تصویر</label>
+<select id="ratio">
+<option value="Vertical 9:16 composition">استوری 9:16</option>
+<option value="Square 1:1 composition">مربع 1:1</option>
+<option value="Landscape 16:9 composition">افقی 16:9</option>
+<option value="Portrait 4:5 composition">پرتره 4:5</option>
+</select>
+
+<label for="quality">کیفیت و جزئیات</label>
+<select id="quality">
+<option value="Highly detailed, 8K resolution, premium quality">بسیار بالا، 8K</option>
+<option value="Professional high-resolution quality">کیفیت حرفه‌ای</option>
+<option value="Clean, elegant and refined details">تمیز و ظریف</option>
+</select>
+
+<label for="extra">توضیحات تکمیلی (اختیاری)</label>
+<textarea id="extra" placeholder="مثلاً: فضای خالی در پایین تصویر برای نوشتن متن، بدون نوشته و لوگو..."></textarea>
+
+<button class="generate" onclick="generate()">✦ ساخت پرامپت حرفه‌ای</button>
+
+<section class="result" id="result">
+ <h3>✦ پرامپت آماده شما</h3>
+ <div id="output"></div>
+ <button class="copy" onclick="copyPrompt()">📋 کپی پرامپت</button>
+ <p class="hint" id="status">پرامپت شما آماده استفاده است.</p>
+</section>
+</main>
+
+<script>
+function generate(){
+ const topic=document.getElementById('topic').value.trim();
+ if(!topic){
+  alert('لطفاً موضوع تصویر را وارد کن.');
+  return;
+ }
+ const style=document.getElementById('style').value;
+ const light=document.getElementById('light').value;
+ const ratio=document.getElementById('ratio').value;
+ const quality=document.getElementById('quality').value;
+ const extra=document.getElementById('extra').value.trim();
+
+ const prompt=`Create a stunning professional AI artwork based on this subject: ${topic}.
+
+Art direction: ${style}.
+Lighting: ${light}.
+Composition: ${ratio}.
+Quality: ${quality}.
+
+Make the composition visually striking, polished, aesthetically balanced and memorable. Use professional color grading, sophisticated visual storytelling, natural textures and exceptional attention to detail.
+
+${extra ? 'Additional requirements: '+extra : ''}
+
+Avoid unnecessary clutter, unwanted text, watermarks and logos.`;
+
+ document.getElementById('output').textContent=prompt;
+ document.getElementById('result').style.display='block';
+ document.getElementById('status').textContent='پرامپت ساخته شد؛ آماده کپی است.';
+ document.getElementById('result').scrollIntoView({behavior:'smooth'});
+}
+
+async function copyPrompt(){
+ const text=document.getElementById('output').textContent;
+ try{
+  await navigator.clipboard.writeText(text);
+  document.getElementById('status').textContent='✅ پرامپت با موفقیت کپی شد.';
+ }catch(e){
+  document.getElementById('status').textContent='امکان کپی خودکار فراهم نیست؛ متن را انتخاب و کپی کن.';
+ }
+}
+</script>
+</body>
+</html>
