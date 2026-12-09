@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#0a0a0f" />
+<title>پرونده جاری — کارآگاه</title>
+<style>
+  :root{
+    --bg:#0a0a0f; --card:#13131c; --card2:#1a1a26;
+    --text:#f0eadd; --muted:#8a8577; --border:#26242e;
+    --gold:#c9a24b; --gold2:#e8c874; --glow:rgba(201,162,75,.25);
+    --danger:#b8433a; --ok:#4a9e6f;
+    --shadow:0 12px 40px rgba(0,0,0,.5); --radius:16px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:'Vazirmatn',Tahoma,system-ui,sans-serif;
+    background:var(--bg);color:var(--text);min-height:100vh;
+    background-image:
+      radial-gradient(700px 500px at 20% 0%, rgba(201,162,75,.08), transparent 70%),
+      radial-gradient(600px 400px at 90% 100%, rgba(201,162,75,.05), transparent 70%);}
+  .wrap{max-width:720px;margin:0 auto;padding:18px 16px 100px;}
+
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+  .back{display:flex;align-items:center;gap:8px;color:var(--muted);text-decoration:none;font-size:13px}
+  .back:hover{color:var(--gold)}
+  .back svg{width:18px;height:18px}
+
+  .status{display:flex;gap:10px;align-items:center}
+  .stat{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--border);
+    border-radius:10px;padding:8px 12px;font-size:12px}
+  .stat svg{width:16px;height:16px;color:var(--gold)}
+  .stat b{color:var(--gold2)}
+
+  .case-head{margin-bottom:18px}
+  .case-head .tag{font-size:10.5px;color:var(--gold);letter-spacing:2px;margin-bottom:8px}
+  .case-head h1{font-size:20px;margin:0 0 8px;line-height:1.6}
+  .case-head p{margin:0;color:var(--muted);font-size:13px;line-height:2}
+
+  .timer-wrap{background:var(--card);border:1px solid var(--border);border-radius:12px;
+    padding:12px 14px;margin-bottom:18px}
+  .timer-bar{height:4px;background:var(--card2);border-radius:999px;overflow:hidden;margin-bottom:8px}
+  .timer-fill{height:100%;width:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));
+    border-radius:999px;transition:width 1s linear}
+  .timer-fill.low{background:linear-gradient(90deg,var(--danger),#d4625a)}
+  .timer-text{font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between}
+  .timer-text b{color:var(--gold2)}
+
+  .section-title{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);
+    letter-spacing:1px;margin:20px 2px 10px}
+  .section-title svg{width:15px;height:15px;color:var(--gold)}
+  .section-title::after{content:"";flex:1;height:1px;background:var(--border)}
+
+  .clue{background:var(--card);border:1px solid var(--border);border-radius:12px;
+    padding:14px;margin-bottom:10px;transition:.3s}
+  .clue.locked{cursor:pointer;border-style:dashed}
+  .clue.locked:hover{border-color:var(--gold)}
+  .clue.locked .clue-text{filter:blur(5px);user-select:none;color:var(--muted)}
+  .clue.locked .clue-label::after{content:" — برای باز کردن کلیک کن";color:var(--gold);font-size:10px}
+  .clue-label{font-size:11px;color:var(--gold);letter-spacing:1px;margin-bottom:6px}
+  .clue-text{font-size:13px;line-height:2;color:var(--text)}
+
+  .suspects{display:grid;gap:10px}
+  .suspect{background:var(--card);border:1px solid var(--border);border-radius:12px;
+    padding:14px 16px;cursor:pointer;transition:.2s;display:flex;align-items:center;gap:12px;font-family:inherit;
+    color:var(--text);font-size:13.5px;text-align:right}
+  .suspect:hover{border-color:var(--gold)}
+  .suspect .bullet{width:10px;height:10px;border-radius:50%;border:2px solid var(--gold);flex-shrink:0}
+  .suspect.correct{border-color:var(--ok);background:rgba(74,158,111,.1)}
+  .suspect.correct .bullet{background:var(--ok);border-color:var(--ok)}
+  .suspect.wrong{border-color:var(--danger);background:rgba(184,67,58,.1)}
+  .suspect.wrong .bullet{background:var(--danger);border-color:var(--danger)}
+  .suspect:disabled{cursor:default;opacity:.85}
+
+  .feedback{background:var(--card);border:1px solid var(--border);border-radius:12px;
+    padding:16px;margin-top:18px;display:none}
+  .feedback.show{display:block}
+  .feedback h3{margin:0 0 8px;font-size:14px}
+  .feedback.ok h3{color:var(--ok)} .feedback.bad h3{color:var(--danger)}
+  .feedback p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.9}
+
+  .next-btn{display:none;width:100%;border:none;border-radius:12px;padding:15px;margin-top:16px;
+    background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a0a0f;
+    font-family:inherit;font-size:14.5px;font-weight:700;cursor:pointer;transition:.2s}
+  .next-btn:hover{transform:translateY(-2px)}
+  .next-btn.show{display:block}
+
+  .final{text-align:center;padding:30px 16px}
+  .final .seal{width:80px;height:80px;border-radius:50%;margin:0 auto 20px;display:grid;place-items:center;
+    border:2px solid var(--gold);color:var(--gold);box-shadow:0 0 40px var(--glow)}
+  .final .seal svg{width:40px;height:40px}
+  .final h2{font-size:22px;margin:0 0 12px}
+  .final p{color:var(--muted);font-size:13.5px;line-height:2;margin:0 0 24px}
+  .final .score{font-size:40px;font-weight:800;color:var(--gold2);margin-bottom:8px}
+  .final .score-label{font-size:11px;color:var(--muted);letter-spacing:2px;margin-bottom:28px}
+  .final a{display:inline-block;background:linear-gradient(135deg,var(--gold),var(--gold2));
+    color:#0a0a0f;text-decoration:none;padding:13px 32px;border-radius:12px;font-size:14px;
+    font-weight:700;margin:0 6px}
+  .final a.ghost{background:var(--card);color:var(--text);border:1px solid var(--border)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      خروج
+    </a>
+    <div class="status">
+      <div class="stat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/>
+        </svg>
+        <span>امتیاز <b id="scoreVal">0</b></span>
+      </div>
+      <div class="stat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="4" y="4" width="16" height="16" rx="2"/>
+          <path d="M8 9h8M8 13h5"/>
+        </svg>
+        <span><b id="caseNum">1</b>/<span id="caseTotal">8</span></span>
+      </div>
+    </div>
+  </header>
+
+  <div id="gameArea"></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   پرونده‌ها  (از آسون به سخت)
+   ============================================================ */
+var CASES = [
+  {
+    title:"ساعت شکسته",
+    intro:"در دفتر کارآگاهی، تلفن زنگ می‌زند. مردی به نام آقای رضایی در خانه‌اش مرده پیدا شده. همسایه‌ها می‌گویند آخرین بار ساعت ۹ شب صدای بحث شنیده‌اند.",
+    clues:[
+      "ساعت مچی قربانی روی ۸:۴۵ متوقف شده و شیشه‌اش شکسته.",
+      "پنجره اتاق باز است و پرده تکان می‌خورد.",
+      "همسایه طبقه پایین می‌گوید ساعت ۹ صدای مردی را شنیده که فریاد می‌زد «همه‌چیز را می‌دهم، فقط صبر کن!»",
+      "در قاب عکس روی میز، جای انگشت‌های تازه‌ای دیده می‌شود."
+    ],
+    suspects:["همسر قربانی","برادر قربانی","همسایه طبقه پایین","پلیس محلی"],
+    answer:0,
+    explanation:"همسر قربانی: ساعت ۸:۴۵ شکسته، اما بحث ساعت ۹ شنیده شده. یعنی ساعت شکسته صحنه‌سازی است تا زمان مرگ را اشتباه نشان دهد و ساعت واقعی مرگ بعد از ۹ بوده — زمانی که همسرش در خانه بوده."
+  },
+  {
+    title:"نامه بی‌امضا",
+    intro:"یک کتابخانه قدیمی. کتابداری به نام خانم موسوی نامه‌ای تهدیدآمیز پیدا کرده که با ماشین تحریر نوشته شده. هیچ‌کس در کتابخانه ماشین تحریر ندارد.",
+    clues:[
+      "نامه با جوهر مشکی نوشته شده و امضای تایپی دارد.",
+      "کتابداری می‌گوید دیروز مردی ناشناس سؤال‌های عجیبی درباره آرشیو پرسیده.",
+      "در سطل زباله دفتر، یک کاغذ کربن پیدا شده.",
+      "دستگاه کپی طبقه دوم دیروز خراب بوده و تعمیر نشده."
+    ],
+    suspects:["مرد ناشناس","خانم موسوی","تعمیرکار دستگاه کپی","مدیر کتابخانه"],
+    answer:2,
+    explanation:"تعمیرکار دستگاه کپی: نامه با «ماشین تحریر» نوشته شده اما کربن در سطل پیدا شده — نشانه استفاده از ماشین تحریر قدیمی. تعمیرکار تنها کسی است که هم به اتاق‌های پشتی دسترسی دارد و هم دستگاه کپی خراب را بهانه حضور خود کرده."
+  },
+  {
+    title:"قطار شبانه",
+    intro:"در قطار شبانه تهران-مشهد، جواهری از کیف یکی از مسافران دزدیده شده. در کوپه فقط سه نفر بوده‌اند و در طول شب کسی وارد نشده.",
+    clues:[
+      "درِ کوپه از داخل قفل بوده و صبح دست‌نخورده باز شده.",
+      "مسافر اول می‌گوید تمام شب خواب بوده.",
+      "مسافر دوم می‌گوید نیمه‌شب برای دستشویی بیرون رفته، اما در را قفل کرده.",
+      "مسافر سوم می‌گوید صدای خفیفی از سقف کوپه شنیده."
+    ],
+    suspects:["مسافر اول","مسافر دوم","مسافر سوم","مأمور قطار"],
+    answer:2,
+    explanation:"مسافر سوم: در از داخل قفل بوده و کسی وارد نشده، پس سارق باید از راه دیگری آمده باشد — سقف. تنها کسی که به سقف اشاره کرده، مسافر سوم است که به‌طور غیرمستقیم راه ورود خودش را لو داده."
+  },
+  {
+    title:"آخرین نقاشی",
+    intro:"نقاشی از یک هنرمند مشهور در گالری شهر، روز افتتاحیه دزدیده شده. دوربین‌ها خاموش بوده‌اند و نگهبان در حال استراحت بوده.",
+    clues:[
+      "قاب خالی روی دیوار مانده، اما پیچ‌هایش باز شده.",
+      "در انبار گالری، یک دستکش لاستیکی پیدا شده.",
+      "هنرمند می‌گوید نقاشی را فقط به دو نفر نشان داده: همسرش و شاگردش.",
+      "شاگرد هنرمند دیروز برای خرید پیچ‌گوشتی به ابزارفروشی رفته."
+    ],
+    suspects:["همسر هنرمند","شاگرد هنرمند","نگهبان گالری","مدیر گالری"],
+    answer:1,
+    explanation:"شاگرد هنرمند: قاب با پیچ‌گوشتی باز شده و شاگرد دقیقاً دیروز پیچ‌گوشتی خریده. دستکش لاستیکی هم برای جلوگیری از اثر انگشت استفاده شده. او هم نقاشی را دیده بود و هم ابزار لازم را داشت."
+  },
+  {
+    title:"شب بارانی",
+    intro:"در یک شب بارانی، خودرویی در جاده کوهستانی واژگون شده و راننده جان باخته. پلیس می‌گوید تصادف بوده، اما کارآگاه شک دارد.",
+    clues:[
+      "جاده خیس و لغزنده بوده، اما لاستیک‌ها سالم‌اند.",
+      "در صندلی عقب یک چتر خیس پیدا شده.",
+      "راننده تنها در خودرو بوده، اما دو لیوان قهوه در داشبورد است.",
+      "در نزدیکی صحنه، جای پای پیاده‌ای از سمت جاده فرعی دیده می‌شود."
+    ],
+    suspects:["راننده (خودکشی)","حیوان وحشی","مسافر ناشناس","عیب فنی خودرو"],
+    answer:2,
+    explanation:"مسافر ناشناس: دو لیوان قهوه یعنی نفر دومی در خودرو بوده. چتر خیس و جای پای پیاده از جاده فرعی نشان می‌دهد او صحنه را ترک کرده. تصادف صحنه‌سازی بوده تا مرگ راننده طبیعی جلوه کند."
+  },
+  {
+    title:"نامه‌های گمشده",
+    intro:"در یک اداره پست، بسته‌ای حاوی اسناد مهم گم شده. مسئول بسته‌ها می‌گوید بسته را تحویل داده، اما گیرنده می‌گوید هرگز دریافت نکرده.",
+    clues:[
+      "دفتر تحویل، امضای گیرنده را دارد اما دست‌خط شبیه امضای مسئول است.",
+      "دوربین اداره فقط بخش ورودی را نشان می‌دهد.",
+      "مسئول بسته‌ها دیروز درخواست مرخصی زودهنگام داده بود.",
+      "در انبار، یک جعبه خالی با همان شماره بسته پیدا شده."
+    ],
+    suspects:["گیرنده","مسئول بسته‌ها","مدیر اداره","پستچی"],
+    answer:1,
+    explanation:"مسئول بسته‌ها: امضای گیرنده شبیه دست‌خط خودش است — یعنی خودش امضا کرده. جعبه خالی در انبار هم نشان می‌دهد محتویات را برداشته. درخواست مرخصی زودهنگام هم بهانه‌ای برای خروج سریع بوده."
+  },
+  {
+    title:"آتش در انبار",
+    intro:"انبار یک شرکت تجاری آتش گرفته. کارشناسان می‌گویند آتش‌سوزی عمدی بوده، اما همه کارمندان در زمان حادثه در جلسه بوده‌اند.",
+    clues:[
+      "درب انبار از داخل قفل بوده، اما پنجره کوچک بالای آن شکسته.",
+      "در محل، بوی بنزین می‌آید.",
+      "یکی از کارمندان در میانه جلسه برای چند دقیقه بیرون رفته.",
+      "دوربین‌ها فقط درِ اصلی را پوشش می‌دهند، نه پنجره پشتی."
+    ],
+    suspects:["کارمندی که بیرون رفته","مدیر شرکت","نگهبان شب","کارشناس آتش‌نشانی"],
+    answer:0,
+    explanation:"کارمندی که بیرون رفته: پنجره شکسته و بوی بنزین نشان می‌دهد آتش از بیرون با مواد آتش‌زا شروع شده. تنها کسی که فرصت خروج کوتاه داشته همان کارمند است که از پنجره پشتی (بدون پوشش دوربین) استفاده کرده."
+  },
+  {
+    title:"پرونده نهایی",
+    intro:"کارآگاه خصوصی، در دفتر خودش، نامه‌ای تهدیدآمیز دریافت می‌کند: «از پرونده‌ای که در دست داری دست بکش، وگرنه...». در همان شب، پرونده‌ای که روی میزش بوده ناپدید می‌شود.",
+    clues:[
+      "در دفتر قفل بوده و هیچ نشانه‌ای از ورود اجباری نیست.",
+      "منشی می‌گوید کلید یدکی را همیشه در کشوی میزش نگه می‌دارد.",
+      "کشوی منشی صبح روز بعد باز و خالی از کلید بوده.",
+      "در نامه تهدیدآمیز، غلط املایی خاصی وجود دارد که شبیه نوشته‌های منشی است."
+    ],
+    suspects:["منشی","رقیب کارآگاه","پلیس","مشتری ناشناس"],
+    answer:0,
+    explanation:"منشی: قفل بدون ورود اجباری باز شده یعنی با کلید یدکی. کلید از کشوی منشی ناپدید شده. غلط املایی نامه هم به دست‌خط منشی شبیه است — او کلید را برداشته، نامه را نوشته و پرونده را پنهان کرده."
+  }
+];
+
+/* ============================================================
+   وضعیت بازی
+   ============================================================ */
+var state = {
+  idx: 0,
+  score: 0,
+  openedClues: 0,
+  answered: false,
+  correctCount: 0,
+  timeLeft: 90,
+  timerId: null
+};
+
+var TOTAL_TIME = 90;
+
+/* ============================================================
+   ابزارها
+   ============================================================ */
+var ICONS = {
+  clue: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 L21 21" stroke-linecap="round"/></svg>',
+  suspects: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M14.5 20c0-2.5 1.6-4.5 4.5-4.5"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  cross: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg>'
+};
+
+function el(tag, cls, html){
+  var e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(html) e.innerHTML = html;
+  return e;
+}
+
+/* ============================================================
+   شروع بازی
+   ============================================================ */
+function startGame(){
+  state.idx = 0; state.score = 0; state.correctCount = 0;
+  document.getElementById('scoreVal').textContent = '0';
+  document.getElementById('caseTotal').textContent = CASES.length;
+  loadCase();
+}
+
+function loadCase(){
+  var c = CASES[state.idx];
+  state.openedClues = 0;
+  state.answered = false;
+  state.timeLeft = TOTAL_TIME;
+
+  document.getElementById('caseNum').textContent = state.idx + 1;
+
+  var area = document.getElementById('gameArea');
+  area.innerHTML = '';
+
+  // سرپرست
+  var head = el('div', 'case-head');
+  head.innerHTML =
+    '<div class="tag">پرونده ' + (state.idx+1) + '</div>' +
+    '<h1>' + c.title + '</h1>' +
+    '<p>' + c.intro + '</p>';
+  area.appendChild(head);
+
+  // تایمر
+  var timerWrap = el('div', 'timer-wrap');
+  timerWrap.innerHTML =
+    '<div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>' +
+    '<div class="timer-text"><span>زمان باقی‌مانده</span><b id="timerVal">' + TOTAL_TIME + '</b></div>';
+  area.appendChild(timerWrap);
+
+  // سرنخ‌ها
+  var clueTitle = el('div', 'section-title', ICONS.clue + ' سرنخ‌ها');
+  area.appendChild(clueTitle);
+
+  c.clues.forEach(function(clueText, i){
+    var clue = el('div', 'clue locked');
+    clue.dataset.i = i;
+    clue.innerHTML =
+      '<div class="clue-label">سرنخ ' + (i+1) + '</div>' +
+      '<div class="clue-text">' + clueText + '</div>';
+    clue.addEventListener('click', function(){
+      if(!clue.classList.contains('locked')) return;
+      if(state.answered) return;
+      clue.classList.remove('locked');
+      state.openedClues++;
+    });
+    area.appendChild(clue);
+  });
+
+  // مظنون‌ها
+  var susTitle = el('div', 'section-title', ICONS.suspects + ' مقصر کیست؟');
+  area.appendChild(susTitle);
+
+  var susWrap = el('div', 'suspects');
+  c.suspects.forEach(function
